@@ -1,4 +1,4 @@
-# 🎯 TriqiAI
+# 🎯 CV analysis with AI
 
 An AI-powered CV analysis tool built with Node.js + Express on the backend and vanilla HTML/CSS/JS on the frontend. Powered by **Hugging Face**.
 

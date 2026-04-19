@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TriqiAI — AI-Powered Career Insights</title>
+
+    <!-- Fonts: Clash Display for headings + DM Sans for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- ── Ambient background orbs ── -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="app-wrapper">
+      <!-- ══════════════════════════════════════
+           HEADER
+      ══════════════════════════════════════ -->
+      <header class="site-header">
+        <div class="logo-mark">
+          <img src="TriqiAI.jpeg" alt="TriqiAI logo" class="logo-image" />
+        </div>
+        <div class="header-text">
+          <h1 class="site-title">Triqi<em>AI</em></h1>
+          <p class="site-tagline">
+            Drop your CV. Get honest AI feedback in seconds.
+          </p>
+        </div>
+        <div class="header-badge">Powered by Hugging Face</div>
+      </header>
+
+      <!-- ══════════════════════════════════════
+           UPLOAD SECTION
+      ══════════════════════════════════════ -->
+      <section class="upload-section" id="uploadSection">
+        <div
+          class="drop-zone"
+          id="dropZone"
+          role="button"
+          tabindex="0"
+          aria-label="Upload CV PDF"
+        >
+          <div class="drop-zone-inner">
+            <div class="upload-icon-wrap">
+              <svg
+                class="upload-icon"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle cx="24" cy="24" r="24" fill="url(#uploadBg)" />
+                <path
+                  d="M24 32V20M24 20L19 25M24 20L29 25"
+                  stroke="white"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M16 34h16"
+                  stroke="white"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  opacity="0.6"
+                />
+                <defs>
+                  <linearGradient
+                    id="uploadBg"
+                    x1="0"
+                    y1="0"
+                    x2="48"
+                    y2="48"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop stop-color="#818CF8" />
+                    <stop offset="1" stop-color="#4F46E5" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <p class="drop-title">Drop your CV here</p>
+            <p class="drop-subtitle">or <span class="link-style">browse files</span></p>
+            <p class="drop-hint">PDF only · Max 10MB</p>
+
+            <div class="file-selected" id="fileSelected" hidden>
+              <span class="file-icon">📄</span>
+              <span id="fileName" class="file-name"></span>
+              <button class="file-remove" id="fileRemove" aria-label="Remove file">✕</button>
+            </div>
+          </div>
+
+          <input
+            type="file"
+            id="fileInput"
+            accept=".pdf,application/pdf"
+            class="file-input-hidden"
+            aria-hidden="true"
+          />
+        </div>
+
+        <button class="analyze-btn" id="analyzeBtn" disabled>
+          <span class="btn-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2v4M9 12v4M2 9h4M12 9h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Analyze CV
+        </button>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           LOADING STATE
+      ══════════════════════════════════════ -->
+      <div class="loading-overlay" id="loadingOverlay" hidden>
+        <div class="loading-card">
+          <div class="spinner-wrap">
+            <div class="spinner-ring"></div>
+            <div class="spinner-dot"></div>
+          </div>
+          <p class="loading-title">Analyzing your CV…</p>
+          <p class="loading-sub">Hugging Face is reviewing your experience, skills, and presentation</p>
+          <div class="loading-steps">
+            <div class="step active" id="step1">Parsing document</div>
+            <div class="step" id="step2">Evaluating skills</div>
+            <div class="step" id="step3">Generating insights</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           ERROR MESSAGE
+      ══════════════════════════════════════ -->
+      <div class="error-banner" id="errorBanner" hidden>
+        <span class="error-icon">⚠️</span>
+        <span id="errorText"></span>
+        <button class="error-close" id="errorClose">✕</button>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           RESULTS DASHBOARD
+      ══════════════════════════════════════ -->
+      <section class="results-section" id="resultsSection" hidden>
+        <!-- Top bar with experience level + reset -->
+        <div class="results-topbar">
+          <div class="results-meta">
+            <span class="results-label">Analysis Complete</span>
+            <span class="experience-badge" id="experienceBadge"></span>
+          </div>
+          <button class="reset-btn" id="resetBtn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M1 7a6 6 0 1 0 1-3.46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M1 2v3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Analyze Another
+          </button>
+        </div>
+
+        <!-- Top spotlight: Score + Top Strength -->
+        <div class="spotlight-row">
+          <!-- Score Card -->
+          <div class="card score-card" id="scoreCard">
+            <div class="score-header">
+              <p class="card-eyebrow">Overall Score</p>
+              <div class="score-badge" id="scoreBadge"></div>
+            </div>
+            <div class="score-display">
+              <span class="score-number" id="scoreNumber">0</span>
+              <span class="score-denom">/100</span>
+            </div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill" id="scoreBarFill"></div>
+            </div>
+            <p class="score-message" id="scoreMessage"></p>
+          </div>
+
+          <!-- Top Strength highlight -->
+          <div class="card highlight-card" id="highlightCard">
+            <p class="card-eyebrow">⭐ Top Strength</p>
+            <p class="highlight-text" id="topStrength"></p>
+            <div class="highlight-deco"></div>
+          </div>
+        </div>
+
+        <!-- Main grid -->
+        <div class="dashboard-grid">
+          <!-- Technical Skills -->
+          <div class="card" id="skillsCard">
+            <div class="card-header">
+              <div class="card-icon skills-icon">⚙️</div>
+              <h2 class="card-title">Technical Skills</h2>
+            </div>
+            <div class="tags-container" id="skillsTags"></div>
+          </div>
+
+          <!-- Soft Skills -->
+          <div class="card" id="softSkillsCard">
+            <div class="card-header">
+              <div class="card-icon soft-icon">🤝</div>
+              <h2 class="card-title">Soft Skills</h2>
+            </div>
+            <div class="tags-container soft" id="softSkillsTags"></div>
+          </div>
+
+          <!-- Strengths -->
+          <div class="card strengths-card" id="strengthsCard">
+            <div class="card-header">
+              <div class="card-icon">✅</div>
+              <h2 class="card-title">Strengths</h2>
+            </div>
+            <ul class="insight-list" id="strengthsList"></ul>
+          </div>
+
+          <!-- Weaknesses -->
+          <div class="card weaknesses-card" id="weaknessesCard">
+            <div class="card-header">
+              <div class="card-icon">⚡</div>
+              <h2 class="card-title">Areas to Improve</h2>
+            </div>
+            <ul class="insight-list" id="weaknessesList"></ul>
+          </div>
+
+          <!-- Recommendations (full width) -->
+          <div class="card full-width" id="recsCard">
+            <div class="card-header">
+              <div class="card-icon">💡</div>
+              <h2 class="card-title">Recommendations</h2>
+            </div>
+            <div class="recs-grid" id="recsList"></div>
+          </div>
+
+          <!-- Missing Sections -->
+          <div class="card missing-card" id="missingCard">
+            <div class="card-header">
+              <div class="card-icon">🔍</div>
+              <h2 class="card-title">Missing Sections</h2>
+            </div>
+            <ul class="insight-list" id="missingList"></ul>
+          </div>
+
+          <!-- Job Suggestions -->
+          <div class="card jobs-card" id="jobsCard">
+            <div class="card-header">
+              <div class="card-icon">💼</div>
+              <h2 class="card-title">Job Suggestions</h2>
+            </div>
+            <div class="tags-container jobs" id="jobsTags"></div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             JOB SEARCH SECTION
+        ══════════════════════════════════════ -->
+        <section class="job-search-section" id="jobSearchSection" hidden>
+          <div class="job-search-header">
+            <h2 class="job-search-title">🔍 Find Matching Job Offers</h2>
+            <p class="job-search-subtitle">Based on your CV analysis, here are relevant job opportunities</p>
+          </div>
+
+          <div class="job-search-controls">
+            <div class="location-input-group">
+              <label for="jobLocation">Location:</label>
+              <input
+                type="text"
+                id="jobLocation"
+                placeholder="e.g., Paris, France"
+                value="France"
+              />
+            </div>
+            <button class="search-jobs-btn" id="searchJobsBtn">
+              <span class="btn-icon">🔍</span>
+              Search Jobs
+            </button>
+          </div>
+
+          <div class="job-results" id="jobResults" hidden>
+            <div class="job-list" id="jobList"></div>
+          </div>
+
+          <div class="job-loading" id="jobLoading" hidden>
+            <div class="spinner-wrap">
+              <div class="spinner-ring"></div>
+              <div class="spinner-dot"></div>
+            </div>
+            <p>Searching for job offers...</p>
+          </div>
+        </section>
+      </section>
+
+      <footer class="site-footer">
+        <p>TriqiAI · Built with Hugging Face · Your CV is never stored</p>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
